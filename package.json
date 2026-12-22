@@ -11,6 +11,7 @@
     "dayjs": "^1.11.23",
     "expo": "~57.0.21",
     "expo-application": "~57.0.3",
+    "expo-build-properties": "~57.0.24",
     "expo-camera": "~57.0.4",
     "expo-constants": "~57.0.17",
     "expo-device": "~57.0.1",
@@ -65,6 +66,15 @@
     "lint": "expo lint"
   },
   "private": true,
+  "expo": {
+    "autolinking": {
+      "android": {
+        "buildFromSource": [
+          "expo-camera"
+        ]
+      }
+    }
+  },
   "overrides": {
     "lightningcss": "1.30.1"
   }

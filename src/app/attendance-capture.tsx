@@ -24,6 +24,7 @@ import {
   useSettingsQuery,
   useSubmitAttendanceMutation,
 } from "@/lib/queries";
+import { deleteTempFile } from "@/lib/temp-files";
 import { MIN_DETAIL_LENGTH } from "@/lib/work-mode";
 
 /** Style banner danger dipakai berulang di layar ini (overlay di atas kamera/foto). */
@@ -116,6 +117,18 @@ export default function AttendanceCaptureScreen() {
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [capturing, setCapturing] = useState(false);
 
+  // Foto dari `takePictureAsync` tersimpan di cache/Camera (2–5 MB) dan tidak
+  // dihapus otomatis. Hapus saat layar ditutup — kecuali upload masih berjalan
+  // (file masih dibaca); sisa seperti itu dibersihkan saat aplikasi dibuka lagi.
+  const photoUriRef = useRef<string | null>(null);
+  const uploadInFlightRef = useRef(false);
+
+  useEffect(() => {
+    return () => {
+      if (!uploadInFlightRef.current) deleteTempFile(photoUriRef.current);
+    };
+  }, []);
+
   const office = settings.data?.officeLocation ?? null;
   const maxAccuracyMeters =
     settings.data?.workSchedule?.maxAccuracyMeters ?? 100;
@@ -206,6 +219,7 @@ export default function AttendanceCaptureScreen() {
         quality: 0.85,
       });
       if (!result) throw new Error("Gagal mengambil foto, coba lagi");
+      photoUriRef.current = result.uri;
       setPhoto({ uri: result.uri });
     } catch (error) {
       Alert.alert(
@@ -218,6 +232,10 @@ export default function AttendanceCaptureScreen() {
   }
 
   function retakePhoto() {
+    // Tombol kembali di header tetap aktif saat upload — jangan hapus file yang
+    // masih dibaca; biarkan dibersihkan saat aplikasi dibuka lagi.
+    if (!uploadInFlightRef.current) deleteTempFile(photo?.uri);
+    photoUriRef.current = null;
     setPhoto(null);
     setAutoSubmitFailed(false);
     setHasSubmitted(false);
@@ -243,7 +261,11 @@ export default function AttendanceCaptureScreen() {
       formData.append("workModeDetail", trimmedDetail);
     }
 
+    uploadInFlightRef.current = true;
     submitMutation.mutate(formData, {
+      onSettled: () => {
+        uploadInFlightRef.current = false;
+      },
       onSuccess: (result) => {
         setSubmitting(false);
 

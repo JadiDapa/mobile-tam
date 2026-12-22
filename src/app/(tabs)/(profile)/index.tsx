@@ -19,6 +19,7 @@ import { Icon, type IoniconsIconName } from '@/components/icon';
 import { SimpleRow } from '@/components/simple-row';
 import { type ThemePreference, useThemePreference } from '@/hooks/use-theme-preference';
 import { useFaceStatusQuery, useMeQuery, useUpdateProfileImageMutation } from '@/lib/queries';
+import { deleteTempFile } from '@/lib/temp-files';
 
 const THEME_MODE_LABEL: Record<ThemePreference, string> = {
   light: 'Terang',
@@ -155,6 +156,9 @@ export default function ProfileScreen() {
       }
     } catch (error) {
       Alert.alert('Gagal', error instanceof Error ? error.message : 'Gagal mengunggah foto');
+    } finally {
+      // Salinan hasil crop di cache/ImagePicker — foto asli di galeri tidak disentuh.
+      deleteTempFile(asset.uri);
     }
   };
 

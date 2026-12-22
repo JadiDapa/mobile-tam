@@ -1,5 +1,4 @@
 import { useClerk } from '@clerk/expo';
-import * as Application from 'expo-application';
 import { File } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
@@ -316,21 +315,6 @@ export default function ProfileScreen() {
               icon="phone-portrait-outline"
               label="Perangkat Aktif"
               subtitle="1 perangkat"
-              onPress={() => {}}
-              showBorder={false}
-            />
-          </View>
-        </View>
-
-        <View className="gap-2">
-          <Text className="text-sm font-bold text-text">Lainnya</Text>
-          <View className="rounded-2xl bg-muted px-3">
-            <SimpleRow icon="document-outline" label="Kebijakan Privasi" onPress={() => {}} showBorder />
-            <SimpleRow icon="clipboard-outline" label="Syarat & Ketentuan" onPress={() => {}} showBorder />
-            <SimpleRow
-              icon="information-circle-outline"
-              label="Tentang Aplikasi"
-              subtitle={`v${Application.nativeApplicationVersion}`}
               onPress={() => {}}
               showBorder={false}
             />

@@ -24,7 +24,7 @@
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION"
       ],
-      "package": "com.jadidapa.mobileapptam"
+      "package": "com.dikhaag.mobileapptam"
     },
     "web": {
       "output": "static",
@@ -79,15 +79,15 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "569fa77a-0fc2-49fc-8f99-40717c8674c0"
+        "projectId": "54ca3323-666e-407f-a523-46ff75b21f88"
       }
     },
-    "owner": "jadidapa",
+    "owner": "moh_andika_67",
     "runtimeVersion": {
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/569fa77a-0fc2-49fc-8f99-40717c8674c0"
+      "url": "https://u.expo.dev/54ca3323-666e-407f-a523-46ff75b21f88"
     }
   }
 }

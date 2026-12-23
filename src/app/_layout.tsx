@@ -14,6 +14,7 @@ import { UpdateModal } from "@/components/update-modal";
 import { useClearQueryCacheOnUserChange } from "@/hooks/use-clear-query-cache-on-user-change";
 import { useOtaUpdates } from "@/hooks/use-ota-updates";
 import { loadStoredThemePreference } from "@/hooks/use-theme-preference";
+import { clearNativeTempFiles } from "@/lib/temp-files";
 
 import "../../global.css";
 
@@ -56,6 +57,13 @@ export default function RootLayout() {
 
   useEffect(() => {
     loadStoredThemePreference().finally(() => setThemeLoaded(true));
+  }, []);
+
+  // Sisa foto absen/profil dari sesi sebelumnya (mis. upload terputus) tidak
+  // dihapus oleh layar asalnya — bersihkan sekali di sini supaya ukuran data
+  // aplikasi tidak terus membengkak.
+  useEffect(() => {
+    clearNativeTempFiles();
   }, []);
 
   if (!fontsLoaded || !themeLoaded) {

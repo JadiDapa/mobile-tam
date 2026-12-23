@@ -9,7 +9,8 @@ import type { Me } from "@/lib/queries";
 type MenuItem = {
   icon: IoniconsIconName;
   label: string;
-  href?: Parameters<typeof router.push>[0];
+  /** Wajib: menu tanpa tujuan tidak ditampilkan sama sekali. */
+  href: Parameters<typeof router.push>[0];
   /** Kosong = tampil untuk semua role. */
   roles?: Me["role"][];
 };
@@ -33,20 +34,30 @@ const MENU_ITEMS: MenuItem[] = [
     href: "/admin-users",
     roles: ["ADMIN", "SUPERVISOR", "MANAGER"],
   },
-  { icon: "megaphone-outline", label: "Pengumuman" },
-  { icon: "grid-outline", label: "Lainnya" },
 ];
+
+/**
+ * Jumlah menu berbeda per role (6 untuk staff, 8 untuk admin/supervisor/manager),
+ * jadi jumlah kolom dipilih supaya setiap baris terisi penuh: kelipatan 4 → 4
+ * kolom, kelipatan 3 → 3 kolom. Selain itu tetap 4 kolom dan baris terakhir
+ * diletakkan di tengah agar tidak ada celah menggantung di sisi kanan.
+ */
+function columnClassFor(count: number) {
+  if (count % 4 !== 0 && count % 3 === 0) return "w-1/3";
+  return "w-1/4";
+}
 
 export function MenuGrid({ role }: { role?: Me["role"] }) {
   const items = MENU_ITEMS.filter((item) => !item.roles || (role && item.roles.includes(role)));
+  const columnClass = columnClassFor(items.length);
 
   return (
-    <View className="flex-row flex-wrap">
+    <View className="flex-row flex-wrap justify-center">
       {items.map((item) => (
         <Pressable
           key={item.label}
-          onPress={() => item.href && router.push(item.href)}
-          className="w-1/4 items-center gap-2 py-2"
+          onPress={() => router.push(item.href)}
+          className={`${columnClass} items-center gap-2 py-2`}
         >
           <IconSquare icon={item.icon} />
           <Text

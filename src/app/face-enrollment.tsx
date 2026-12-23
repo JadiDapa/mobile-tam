@@ -8,6 +8,7 @@ import { StatusBar } from "expo-status-bar";
 
 import { Text } from "@/components/ui/text";
 import { Icon } from "@/components/icon";
+import { deleteTempFile } from "@/lib/temp-files";
 import {
   useEnrollFaceMutation,
   useFaceStatusQuery,
@@ -43,6 +44,7 @@ export default function FaceEnrollmentScreen() {
     if (!cameraRef.current || capturing) return;
 
     setCapturing(true);
+    let photoUri: string | undefined;
 
     try {
       const photo = await cameraRef.current.takePictureAsync({
@@ -52,6 +54,8 @@ export default function FaceEnrollmentScreen() {
       if (!photo) {
         throw new Error("Gagal mengambil foto, coba lagi");
       }
+
+      photoUri = photo.uri;
 
       const formData = new FormData();
 
@@ -68,6 +72,8 @@ export default function FaceEnrollmentScreen() {
         error instanceof Error ? error.message : "Gagal mengambil foto",
       );
     } finally {
+      // Upload sudah selesai (berhasil atau gagal) — file di cache/Camera tidak dipakai lagi.
+      deleteTempFile(photoUri);
       setCapturing(false);
     }
   }
